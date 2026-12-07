@@ -21,80 +21,57 @@
 
 <body>
 
-<video id="robotVideo"
-       autoplay
-       playsinline
-       muted
-       style="display:none">
-</video>
+<a-scene renderer="antialias: true; colorManagement: true">
 
-<a-scene
-    renderer="antialias: true; colorManagement: true"
-    fog="type: exponential; color: #B6B0A4; density: 0.012">
+    <!-- ASSETS -->
 
-    <!-- SKY AND ATMOSPHERE -->
+    <a-assets timeout="20000">
 
-    <a-sky color="#B9B8B0"></a-sky>
+        <img id="disasterEnvironment"
+             src="disaster.png">
 
-    <a-sphere
-        position="-40 50 -90"
-        radius="5"
-        material="shader: flat; color: #FFF0CC">
-    </a-sphere>
+        <video id="robotVideo"
+               autoplay
+               playsinline
+               muted>
+        </video>
 
-    <!-- NATURAL LIGHTING -->
+    </a-assets>
+
+    <!-- REALISTIC 360 DEGREE ENVIRONMENT -->
+
+    <a-sky
+        src="#disasterEnvironment"
+        rotation="0 -90 0"
+        radius="100">
+    </a-sky>
+
+    <!-- LIGHTING -->
 
     <a-light
         type="ambient"
-        color="#E0DAD0"
-        intensity="0.85">
+        intensity="1">
     </a-light>
 
-    <a-light
-        type="directional"
-        position="-20 30 10"
-        color="#FFE9C9"
-        intensity="1.1">
-    </a-light>
-
-    <!-- DISASTER TERRAIN -->
-
-    <a-plane
-        position="0 -0.05 0"
-        rotation="-90 0 0"
-        width="300"
-        height="300"
-        color="#817568"
-        material="roughness: 1">
-    </a-plane>
-
-    <a-entity id="rocks"></a-entity>
-    <a-entity id="rubble"></a-entity>
-    <a-entity id="ruins"></a-entity>
-    <a-entity id="mountains"></a-entity>
-    <a-entity id="cracks"></a-entity>
-
-    <!-- MASSIVE CAMERA SCREEN FRAME -->
+    <!-- MASSIVE CAMERA FRAME -->
 
     <a-box
         position="0 3.65 -8.12"
         width="12.12"
         height="6.87"
         depth="0.12"
-        material="shader: flat; color: #20272A; fog: false">
+        material="shader: flat; color: #20272A">
     </a-box>
 
-    <!-- MAIN LIVE CAMERA DISPLAY -->
+    <!-- LIVE ROBOT CAMERA -->
 
     <a-plane
         id="cameraPanel"
         position="0 3.65 -8.04"
         width="12"
         height="6.75"
-        material="shader: flat; color: #080D10; fog: false">
+        material="shader: flat; color: #080D10">
     </a-plane>
-
-    <!-- CAMERA WAITING MESSAGE -->
 
     <a-text
         id="cameraStatus"
@@ -105,8 +82,6 @@
         color="#E4EBED">
     </a-text>
 
-    <!-- CAMERA LABEL -->
-
     <a-text
         value="ROBOT CAMERA DISPLAY"
         position="0 7.3 -8"
@@ -115,7 +90,7 @@
         color="#FFFFFF">
     </a-text>
 
-    <!-- LEFT CHASSIS DASHBOARD -->
+    <!-- LEFT CONTROLLER DASHBOARD -->
 
     <a-entity position="-2.7 0.75 -4.5">
 
@@ -144,7 +119,7 @@
 
     </a-entity>
 
-    <!-- RIGHT SERVO DASHBOARD -->
+    <!-- RIGHT CONTROLLER DASHBOARD -->
 
     <a-entity position="2.7 0.95 -4.5">
 
@@ -219,7 +194,7 @@
         </a-text>
 
         <a-text
-            value="VIRTUAL SCENERY"
+            value="VIRTUAL DISASTER SCENERY"
             position="0 -0.27 0.03"
             align="center"
             width="2.4"
@@ -228,7 +203,7 @@
 
     </a-entity>
 
-    <!-- QUEST 2 HEADSET AND CONTROLLERS -->
+    <!-- QUEST 2 HEADSET -->
 
     <a-entity id="cameraRig">
 
@@ -250,286 +225,6 @@
     </a-entity>
 
 </a-scene>
-
-<script>
-
-    // RANDOM ENVIRONMENT GENERATOR
-
-    let seed = 2468;
-
-    function random() {
-
-        seed = (seed * 16807) % 2147483647;
-
-        return (seed - 1) / 2147483646;
-    }
-
-    function range(min, max) {
-
-        return min + random() * (max - min);
-    }
-
-    function box(parent, position, width,
-                 height, depth, color) {
-
-        const object = document.createElement("a-box");
-
-        object.setAttribute("position", position);
-        object.setAttribute("width", width);
-        object.setAttribute("height", height);
-        object.setAttribute("depth", depth);
-        object.setAttribute("color", color);
-        object.setAttribute("material", "roughness: 1");
-
-        parent.appendChild(object);
-
-        return object;
-    }
-
-    const colors = [
-        "#81766A",
-        "#9C9182",
-        "#69645D",
-        "#B0A79A",
-        "#777168",
-        "#8D8274"
-    ];
-
-    // ROCKY 360 DEGREE TERRAIN
-
-    const rocks = document.getElementById("rocks");
-
-    for (let i = 0; i < 100; i++) {
-
-        const angle = range(0, Math.PI * 2);
-        const distance = range(9, 55);
-
-        const x = Math.cos(angle) * distance;
-        const z = Math.sin(angle) * distance;
-
-        const rock =
-            document.createElement("a-icosahedron");
-
-        rock.setAttribute(
-            "position",
-            `${x} ${range(0.05, 0.3)} ${z}`
-        );
-
-        rock.setAttribute("radius", range(0.2, 1.5));
-
-        rock.setAttribute("detail", 0);
-
-        rock.setAttribute(
-            "scale",
-            `${range(0.8, 1.6)} 0.5 ${range(0.8, 1.5)}`
-        );
-
-        rock.setAttribute(
-            "rotation",
-            `0 ${range(0, 360)} 0`
-        );
-
-        rock.setAttribute(
-            "color",
-            colors[i % colors.length]
-        );
-
-        rocks.appendChild(rock);
-    }
-
-    // BROKEN CONCRETE AND RUBBLE
-
-    const rubble = document.getElementById("rubble");
-
-    for (let i = 0; i < 65; i++) {
-
-        const angle = range(0, Math.PI * 2);
-        const distance = range(10, 45);
-
-        const x = Math.cos(angle) * distance;
-        const z = Math.sin(angle) * distance;
-
-        const block = box(
-            rubble,
-            `${x} 0.25 ${z}`,
-            range(0.3, 1.8),
-            range(0.2, 0.8),
-            range(0.4, 1.6),
-            colors[i % colors.length]
-        );
-
-        block.setAttribute(
-            "rotation",
-            `${range(-25, 25)}
-             ${range(0, 360)}
-             ${range(-30, 30)}`
-        );
-    }
-
-    // DAMAGED INDUSTRIAL STRUCTURES
-
-    const ruins = document.getElementById("ruins");
-
-    function createRuins(x, z, rotation) {
-
-        const building =
-            document.createElement("a-entity");
-
-        building.setAttribute(
-            "position", `${x} 0 ${z}`
-        );
-
-        building.setAttribute(
-            "rotation", `0 ${rotation} 0`
-        );
-
-        // Concrete pillars
-
-        for (let dx of [-4, 4]) {
-
-            for (let dz of [-3, 3]) {
-
-                const height = range(3.5, 7);
-
-                box(
-                    building,
-                    `${dx} ${height / 2} ${dz}`,
-                    0.7,
-                    height,
-                    0.7,
-                    "#88867F"
-                );
-            }
-        }
-
-        // Broken wall sections
-
-        for (let i = 0; i < 8; i++) {
-
-            const height = range(1.2, 5);
-
-            box(
-                building,
-                `${-3.5 + i} ${height / 2} -3`,
-                0.97,
-                height,
-                0.35,
-                "#A09B90"
-            );
-        }
-
-        // Remaining side walls
-
-        box(
-            building,
-            "-4 1.6 0",
-            0.35, 3.2, 4,
-            "#928D83"
-        );
-
-        box(
-            building,
-            "4 1.2 1",
-            0.35, 2.4, 3,
-            "#928D83"
-        );
-
-        // Damaged roof
-
-        const roof = box(
-            building,
-            "-1.7 4.4 -1",
-            4.5, 0.35, 3.5,
-            "#77766F"
-        );
-
-        roof.setAttribute("rotation", "12 0 15");
-
-        // Fallen concrete beam
-
-        const beam = box(
-            building,
-            "1.5 0.6 4",
-            5, 0.45, 0.55,
-            "#858078"
-        );
-
-        beam.setAttribute("rotation", "0 25 12");
-
-        ruins.appendChild(building);
-    }
-
-    createRuins(-18, -22, 15);
-    createRuins(19, -24, -20);
-    createRuins(-24, 0, 90);
-    createRuins(24, 3, -90);
-    createRuins(-16, 25, 160);
-    createRuins(17, 27, 200);
-
-    // DISTANT MOUNTAINS IN ALL DIRECTIONS
-
-    const mountains =
-        document.getElementById("mountains");
-
-    for (let i = 0; i < 20; i++) {
-
-        const angle = i * Math.PI * 2 / 20;
-        const distance = range(70, 100);
-
-        const mountain =
-            document.createElement("a-cone");
-
-        mountain.setAttribute(
-            "position",
-            `${Math.cos(angle) * distance}
-             2
-             ${Math.sin(angle) * distance}`
-        );
-
-        mountain.setAttribute(
-            "radius-bottom", range(15, 30)
-        );
-
-        mountain.setAttribute("radius-top", 0);
-
-        mountain.setAttribute(
-            "height", range(18, 38)
-        );
-
-        mountain.setAttribute(
-            "segments-radial", 7
-        );
-
-        mountain.setAttribute(
-            "color", "#8F897E"
-        );
-
-        mountains.appendChild(mountain);
-    }
-
-    // CRACKED GROUND
-
-    const cracks =
-        document.getElementById("cracks");
-
-    for (let i = 0; i < 45; i++) {
-
-        const crack = box(
-            cracks,
-            `${range(-30, 30)} -0.035 ${range(-30, 30)}`,
-            0.035,
-            0.015,
-            range(0.6, 3.5),
-            "#49443D"
-        );
-
-        crack.setAttribute(
-            "rotation",
-            `0 ${range(0, 360)} 0`
-        );
-    }
-
-</script>
 
 </body>
 </html>
