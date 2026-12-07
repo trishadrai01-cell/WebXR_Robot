@@ -1,132 +1,535 @@
 
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
+
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>VR Robot Teleoperation</title>
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>VR Disaster Zone Robotics</title>
 
     <link rel="stylesheet" href="style.css">
+
     <script src="https://aframe.io/releases/1.6.0/aframe.min.js"></script>
+
     <script src="script.js"></script>
+
 </head>
 
 <body>
-<a-scene>
-    <a-sky color="#08111f"></a-sky>
 
-    <!-- Main heading -->
-    <a-text value="VR ROBOT TELEOPERATION"
-        position="0 3.1 -4"
-        align="center" width="7"
-        color="#FFFFFF">
-    </a-text>
+<video id="robotVideo"
+       autoplay
+       playsinline
+       muted
+       style="display:none">
+</video>
 
-    <!-- Connection status -->
-    <a-text id="connectionStatus"
-        value="Raspberry Pi: OFFLINE"
-        position="0 2.8 -4"
-        align="center" width="4"
-        color="#FFA500">
-    </a-text>
+<a-scene
+    renderer="antialias: true; colorManagement: true"
+    fog="type: exponential; color: #B6B0A4; density: 0.012">
 
-    <!-- Camera panel -->
-    <a-plane id="cameraPanel"
-        position="0 1.65 -4"
-        width="3.2" height="1.8"
-        color="#172536">
+    <!-- SKY AND ATMOSPHERE -->
+
+    <a-sky color="#B9B8B0"></a-sky>
+
+    <a-sphere
+        position="-40 50 -90"
+        radius="5"
+        material="shader: flat; color: #FFF0CC">
+    </a-sphere>
+
+    <!-- NATURAL LIGHTING -->
+
+    <a-light
+        type="ambient"
+        color="#E0DAD0"
+        intensity="0.85">
+    </a-light>
+
+    <a-light
+        type="directional"
+        position="-20 30 10"
+        color="#FFE9C9"
+        intensity="1.1">
+    </a-light>
+
+    <!-- DISASTER TERRAIN -->
+
+    <a-plane
+        position="0 -0.05 0"
+        rotation="-90 0 0"
+        width="300"
+        height="300"
+        color="#817568"
+        material="roughness: 1">
     </a-plane>
 
-    <a-text id="cameraStatus"
-        value="Waiting for live camera feed"
-        position="0 1.65 -3.98"
-        align="center" width="3"
-        color="#FFFFFF">
-    </a-text>
+    <a-entity id="rocks"></a-entity>
+    <a-entity id="rubble"></a-entity>
+    <a-entity id="ruins"></a-entity>
+    <a-entity id="mountains"></a-entity>
+    <a-entity id="cracks"></a-entity>
 
-    <!-- Left dashboard -->
-    <a-plane position="-2.6 1.65 -4"
-        width="1.7" height="1.8"
-        color="#13283a">
+    <!-- MASSIVE CAMERA SCREEN FRAME -->
+
+    <a-box
+        position="0 3.65 -8.12"
+        width="12.12"
+        height="6.87"
+        depth="0.12"
+        material="shader: flat; color: #20272A; fog: false">
+    </a-box>
+
+    <!-- MAIN LIVE CAMERA DISPLAY -->
+
+    <a-plane
+        id="cameraPanel"
+        position="0 3.65 -8.04"
+        width="12"
+        height="6.75"
+        material="shader: flat; color: #080D10; fog: false">
     </a-plane>
 
-    <a-text value="CHASSIS"
-        position="-2.6 2.35 -3.98"
-        align="center" width="3"
-        color="#00FFFF">
+    <!-- CAMERA WAITING MESSAGE -->
+
+    <a-text
+        id="cameraStatus"
+        value="WAITING FOR LIVE ROBOT CAMERA"
+        position="0 3.65 -8"
+        align="center"
+        width="9"
+        color="#E4EBED">
     </a-text>
 
-    <a-text id="leftStatus"
-        value="Left Controller: Waiting"
-        position="-2.6 1.8 -3.98"
-        align="center" width="2"
+    <!-- CAMERA LABEL -->
+
+    <a-text
+        value="ROBOT CAMERA DISPLAY"
+        position="0 7.3 -8"
+        align="center"
+        width="6"
         color="#FFFFFF">
     </a-text>
 
-    <!-- Right dashboard -->
-    <a-plane position="2.6 1.65 -4"
-        width="1.7" height="1.8"
-        color="#13283a">
-    </a-plane>
+    <!-- LEFT CHASSIS DASHBOARD -->
 
-    <a-text value="ROBOTIC ARM"
-        position="2.6 2.35 -3.98"
-        align="center" width="3"
-        color="#FFFF00">
-    </a-text>
+    <a-entity position="-2.7 0.75 -4.5">
 
-    <a-text id="rightStatus"
-        value="Right Controller: Waiting"
-        position="2.6 1.95 -3.98"
-        align="center" width="2"
-        color="#FFFFFF">
-    </a-text>
+        <a-plane
+            width="2.3"
+            height="1.25"
+            material="shader: flat; color: #17252B; opacity: 0.95">
+        </a-plane>
 
-    <a-text id="servoStatus"
-        value="Servo 1\nServo 2\nServo 3\nServo 4\nServo 5\nServo 6"
-        position="2.6 1.35 -3.98"
-        align="center" width="2.5"
-        color="#FFFFFF">
-    </a-text>
+        <a-text
+            value="CHASSIS INPUT"
+            position="0 0.45 0.03"
+            align="center"
+            width="2.8"
+            color="#70E0CC">
+        </a-text>
 
-    <!-- Safety status placeholder -->
-    <a-plane position="0 0.45 -4"
-        width="2.2" height="0.35"
-        color="#991b1b">
-    </a-plane>
+        <a-text
+            id="leftStatus"
+            value="Waiting for controller"
+            position="0 -0.05 0.03"
+            align="center"
+            width="2.5"
+            color="#FFFFFF">
+        </a-text>
 
-    <a-text id="safetyStatus"
-        value="OFFLINE TEST MODE"
-        position="0 0.45 -3.98"
-        align="center" width="3.5"
-        color="#FFFFFF">
-    </a-text>
-
-    <!-- Controllers -->
-    <a-entity id="leftController"
-        laser-controls="hand: left">
     </a-entity>
 
-    <a-entity id="rightController"
-        laser-controls="hand: right">
+    <!-- RIGHT SERVO DASHBOARD -->
+
+    <a-entity position="2.7 0.95 -4.5">
+
+        <a-plane
+            width="2.5"
+            height="1.8"
+            material="shader: flat; color: #17252B; opacity: 0.95">
+        </a-plane>
+
+        <a-text
+            value="ROBOTIC ARM"
+            position="0 0.72 0.03"
+            align="center"
+            width="2.8"
+            color="#70E0CC">
+        </a-text>
+
+        <a-text
+            id="servoStatus"
+            value="Six servo joints"
+            position="-1.1 0.13 0.03"
+            align="left"
+            width="2.6"
+            color="#FFFFFF">
+        </a-text>
+
+        <a-text
+            id="rightStatus"
+            value="Waiting for controller"
+            position="0 -0.55 0.03"
+            align="center"
+            width="2.4"
+            color="#70E0CC">
+        </a-text>
+
+        <a-text
+            value="A: Next | B: Previous"
+            position="0 -0.78 0.03"
+            align="center"
+            width="2.3"
+            color="#B8C8CD">
+        </a-text>
+
     </a-entity>
 
-    <!-- VR camera -->
-    <a-entity camera look-controls
-        position="0 1.6 0">
+    <!-- CONNECTION AND SAFETY STATUS -->
+
+    <a-entity position="0 0.65 -4.5">
+
+        <a-plane
+            width="2.7"
+            height="0.95"
+            material="shader: flat; color: #17252B; opacity: 0.95">
+        </a-plane>
+
+        <a-text
+            id="connectionStatus"
+            value="Raspberry Pi: OFFLINE"
+            position="0 0.23 0.03"
+            align="center"
+            width="2.8"
+            color="#FFD080">
+        </a-text>
+
+        <a-text
+            id="safetyStatus"
+            value="CONTROL UNAVAILABLE"
+            position="0 0 0.03"
+            align="center"
+            width="2.7"
+            color="#FFD080">
+        </a-text>
+
+        <a-text
+            value="VIRTUAL SCENERY"
+            position="0 -0.27 0.03"
+            align="center"
+            width="2.4"
+            color="#B8C8CD">
+        </a-text>
+
+    </a-entity>
+
+    <!-- QUEST 2 HEADSET AND CONTROLLERS -->
+
+    <a-entity id="cameraRig">
+
+        <a-camera
+            position="0 1.6 0"
+            wasd-controls-enabled="false">
+        </a-camera>
+
+        <a-entity
+            id="leftController"
+            laser-controls="hand: left">
+        </a-entity>
+
+        <a-entity
+            id="rightController"
+            laser-controls="hand: right">
+        </a-entity>
+
     </a-entity>
 
 </a-scene>
 
-<a-assets timeout="10000">
-    <video
-        id="robotVideo"
-        autoplay
-        playsinline
-        muted
-        crossorigin="anonymous">
-    </video>
-</a-assets>
+<script>
+
+    // RANDOM ENVIRONMENT GENERATOR
+
+    let seed = 2468;
+
+    function random() {
+
+        seed = (seed * 16807) % 2147483647;
+
+        return (seed - 1) / 2147483646;
+    }
+
+    function range(min, max) {
+
+        return min + random() * (max - min);
+    }
+
+    function box(parent, position, width,
+                 height, depth, color) {
+
+        const object = document.createElement("a-box");
+
+        object.setAttribute("position", position);
+        object.setAttribute("width", width);
+        object.setAttribute("height", height);
+        object.setAttribute("depth", depth);
+        object.setAttribute("color", color);
+        object.setAttribute("material", "roughness: 1");
+
+        parent.appendChild(object);
+
+        return object;
+    }
+
+    const colors = [
+        "#81766A",
+        "#9C9182",
+        "#69645D",
+        "#B0A79A",
+        "#777168",
+        "#8D8274"
+    ];
+
+    // ROCKY 360 DEGREE TERRAIN
+
+    const rocks = document.getElementById("rocks");
+
+    for (let i = 0; i < 100; i++) {
+
+        const angle = range(0, Math.PI * 2);
+        const distance = range(9, 55);
+
+        const x = Math.cos(angle) * distance;
+        const z = Math.sin(angle) * distance;
+
+        const rock =
+            document.createElement("a-icosahedron");
+
+        rock.setAttribute(
+            "position",
+            `${x} ${range(0.05, 0.3)} ${z}`
+        );
+
+        rock.setAttribute("radius", range(0.2, 1.5));
+
+        rock.setAttribute("detail", 0);
+
+        rock.setAttribute(
+            "scale",
+            `${range(0.8, 1.6)} 0.5 ${range(0.8, 1.5)}`
+        );
+
+        rock.setAttribute(
+            "rotation",
+            `0 ${range(0, 360)} 0`
+        );
+
+        rock.setAttribute(
+            "color",
+            colors[i % colors.length]
+        );
+
+        rocks.appendChild(rock);
+    }
+
+    // BROKEN CONCRETE AND RUBBLE
+
+    const rubble = document.getElementById("rubble");
+
+    for (let i = 0; i < 65; i++) {
+
+        const angle = range(0, Math.PI * 2);
+        const distance = range(10, 45);
+
+        const x = Math.cos(angle) * distance;
+        const z = Math.sin(angle) * distance;
+
+        const block = box(
+            rubble,
+            `${x} 0.25 ${z}`,
+            range(0.3, 1.8),
+            range(0.2, 0.8),
+            range(0.4, 1.6),
+            colors[i % colors.length]
+        );
+
+        block.setAttribute(
+            "rotation",
+            `${range(-25, 25)}
+             ${range(0, 360)}
+             ${range(-30, 30)}`
+        );
+    }
+
+    // DAMAGED INDUSTRIAL STRUCTURES
+
+    const ruins = document.getElementById("ruins");
+
+    function createRuins(x, z, rotation) {
+
+        const building =
+            document.createElement("a-entity");
+
+        building.setAttribute(
+            "position", `${x} 0 ${z}`
+        );
+
+        building.setAttribute(
+            "rotation", `0 ${rotation} 0`
+        );
+
+        // Concrete pillars
+
+        for (let dx of [-4, 4]) {
+
+            for (let dz of [-3, 3]) {
+
+                const height = range(3.5, 7);
+
+                box(
+                    building,
+                    `${dx} ${height / 2} ${dz}`,
+                    0.7,
+                    height,
+                    0.7,
+                    "#88867F"
+                );
+            }
+        }
+
+        // Broken wall sections
+
+        for (let i = 0; i < 8; i++) {
+
+            const height = range(1.2, 5);
+
+            box(
+                building,
+                `${-3.5 + i} ${height / 2} -3`,
+                0.97,
+                height,
+                0.35,
+                "#A09B90"
+            );
+        }
+
+        // Remaining side walls
+
+        box(
+            building,
+            "-4 1.6 0",
+            0.35, 3.2, 4,
+            "#928D83"
+        );
+
+        box(
+            building,
+            "4 1.2 1",
+            0.35, 2.4, 3,
+            "#928D83"
+        );
+
+        // Damaged roof
+
+        const roof = box(
+            building,
+            "-1.7 4.4 -1",
+            4.5, 0.35, 3.5,
+            "#77766F"
+        );
+
+        roof.setAttribute("rotation", "12 0 15");
+
+        // Fallen concrete beam
+
+        const beam = box(
+            building,
+            "1.5 0.6 4",
+            5, 0.45, 0.55,
+            "#858078"
+        );
+
+        beam.setAttribute("rotation", "0 25 12");
+
+        ruins.appendChild(building);
+    }
+
+    createRuins(-18, -22, 15);
+    createRuins(19, -24, -20);
+    createRuins(-24, 0, 90);
+    createRuins(24, 3, -90);
+    createRuins(-16, 25, 160);
+    createRuins(17, 27, 200);
+
+    // DISTANT MOUNTAINS IN ALL DIRECTIONS
+
+    const mountains =
+        document.getElementById("mountains");
+
+    for (let i = 0; i < 20; i++) {
+
+        const angle = i * Math.PI * 2 / 20;
+        const distance = range(70, 100);
+
+        const mountain =
+            document.createElement("a-cone");
+
+        mountain.setAttribute(
+            "position",
+            `${Math.cos(angle) * distance}
+             2
+             ${Math.sin(angle) * distance}`
+        );
+
+        mountain.setAttribute(
+            "radius-bottom", range(15, 30)
+        );
+
+        mountain.setAttribute("radius-top", 0);
+
+        mountain.setAttribute(
+            "height", range(18, 38)
+        );
+
+        mountain.setAttribute(
+            "segments-radial", 7
+        );
+
+        mountain.setAttribute(
+            "color", "#8F897E"
+        );
+
+        mountains.appendChild(mountain);
+    }
+
+    // CRACKED GROUND
+
+    const cracks =
+        document.getElementById("cracks");
+
+    for (let i = 0; i < 45; i++) {
+
+        const crack = box(
+            cracks,
+            `${range(-30, 30)} -0.035 ${range(-30, 30)}`,
+            0.035,
+            0.015,
+            range(0.6, 3.5),
+            "#49443D"
+        );
+
+        crack.setAttribute(
+            "rotation",
+            `0 ${range(0, 360)} 0`
+        );
+    }
+
+</script>
 
 </body>
 </html>
