@@ -1,60 +1,89 @@
 
 window.addEventListener("DOMContentLoaded", () => {
 
-    function setupController(hand) {
+    const left = document.getElementById("leftController");
+    const right = document.getElementById("rightController");
 
-        const controller =
-            document.getElementById(hand + "Controller");
+    const leftStatus = document.getElementById("leftStatus");
+    const rightStatus = document.getElementById("rightStatus");
+    const servoStatus = document.getElementById("servoStatus");
 
-        const status =
-            document.getElementById(hand + "Status");
+    const servos = [
+        { name: "Servo 1", angle: 90 },
+        { name: "Servo 2", angle: 90 },
+        { name: "Servo 3", angle: 90 },
+        { name: "Servo 4", angle: 90 },
+        { name: "Servo 5", angle: 90 },
+        { name: "Servo 6", angle: 90 }
+    ];
 
-        function update(message) {
-            status.setAttribute("value", hand + ": " + message);
-            console.log(hand, message);
-        }
+    let selected = 0;
 
-        controller.addEventListener("controllerconnected", () => {
-            update("Connected");
-        });
+    function updateDisplay() {
+        servoStatus.setAttribute(
+            "value",
+            servos.map((s, i) =>
+                (i === selected ? "> " : "  ") +
+                s.name + ": " + s.angle + " deg"
+            ).join("\n")
+        );
 
-        controller.addEventListener("triggerdown", () => {
-            update("Trigger pressed");
-        });
-
-        controller.addEventListener("gripdown", () => {
-            update("Grip pressed");
-        });
-
-        controller.addEventListener("abuttondown", () => {
-            update("A pressed");
-        });
-
-        controller.addEventListener("bbuttondown", () => {
-            update("B pressed");
-        });
-
-        controller.addEventListener("xbuttondown", () => {
-            update("X pressed");
-        });
-
-        controller.addEventListener("ybuttondown", () => {
-            update("Y pressed");
-        });
-
-        controller.addEventListener("thumbstickmoved", (event) => {
-            const x = event.detail.x.toFixed(2);
-            const y = event.detail.y.toFixed(2);
-
-            update("Joystick X: " + x + " Y: " + y);
-        });
-
-        controller.addEventListener("controllerdisconnected", () => {
-            update("Disconnected");
-        });
+        rightStatus.setAttribute(
+            "value",
+            "Selected: Servo " + (selected + 1)
+        );
     }
 
-    setupController("left");
-    setupController("right");
+    right.addEventListener("abuttondown", () => {
+        selected = (selected + 1) % 6;
+        updateDisplay();
+    });
 
+    right.addEventListener("bbuttondown", () => {
+        selected = (selected + 5) % 6;
+        updateDisplay();
+    });
+
+    left.addEventListener("thumbstickmoved", (e) => {
+        leftStatus.setAttribute(
+            "value",
+            "X: " + e.detail.x.toFixed(2) +
+            "\nY: " + e.detail.y.toFixed(2)
+        );
+    });
+
+    right.addEventListener("thumbstickmoved", (e) => {
+        rightStatus.setAttribute(
+            "value",
+            "Servo " + (selected + 1) +
+            "\nInput: " + e.detail.y.toFixed(2)
+        );
+    });
+
+    updateDisplay();
 });
+
+function attachCameraStream(stream) {
+
+    const video = document.getElementById("robotVideo");
+    const panel = document.getElementById("cameraPanel");
+    const status = document.getElementById("cameraStatus");
+
+    video.srcObject = stream;
+
+    video.play().then(() => {
+
+        panel.setAttribute("material", {
+            src: "#robotVideo",
+            shader: "flat",
+            color: "#FFFFFF"
+        });
+
+        status.setAttribute("visible", false);
+
+    }).catch(() => {
+
+        status.setAttribute("value", "Camera unavailable");
+
+    });
+}

@@ -4,57 +4,129 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>WebXR Robot Control</title>
+    <title>VR Robot Teleoperation</title>
 
     <link rel="stylesheet" href="style.css">
-
     <script src="https://aframe.io/releases/1.6.0/aframe.min.js"></script>
     <script src="script.js"></script>
 </head>
 
 <body>
-    <a-scene>
-        <a-sky color="#101820"></a-sky>
+<a-scene>
+    <a-sky color="#08111f"></a-sky>
 
-        <a-text
-            value="VR ROBOT CONTROL"
-            position="0 2.5 -3"
-            align="center"
-            color="white"
-            width="5">
-        </a-text>
+    <!-- Main heading -->
+    <a-text value="VR ROBOT TELEOPERATION"
+        position="0 3.1 -4"
+        align="center" width="7"
+        color="#FFFFFF">
+    </a-text>
 
-        <a-text
-            id="leftStatus"
-            value="Left Controller: Waiting"
-            position="-1.2 1.7 -3"
-            align="center"
-            color="cyan"
-            width="3">
-        </a-text>
+    <!-- Connection status -->
+    <a-text id="connectionStatus"
+        value="Raspberry Pi: OFFLINE"
+        position="0 2.8 -4"
+        align="center" width="4"
+        color="#FFA500">
+    </a-text>
 
-        <a-text
-            id="rightStatus"
-            value="Right Controller: Waiting"
-            position="1.2 1.7 -3"
-            align="center"
-            color="yellow"
-            width="3">
-        </a-text>
+    <!-- Camera panel -->
+    <a-plane id="cameraPanel"
+        position="0 1.65 -4"
+        width="3.2" height="1.8"
+        color="#172536">
+    </a-plane>
 
-        <a-entity
-            id="leftController"
-            laser-controls="hand: left">
-        </a-entity>
+    <a-text id="cameraStatus"
+        value="Waiting for live camera feed"
+        position="0 1.65 -3.98"
+        align="center" width="3"
+        color="#FFFFFF">
+    </a-text>
 
-        <a-entity
-            id="rightController"
-            laser-controls="hand: right">
-        </a-entity>
+    <!-- Left dashboard -->
+    <a-plane position="-2.6 1.65 -4"
+        width="1.7" height="1.8"
+        color="#13283a">
+    </a-plane>
 
-        <a-entity camera look-controls
-            position="0 1.6 0">
-        </a-entity>
-    </a-scene>
+    <a-text value="CHASSIS"
+        position="-2.6 2.35 -3.98"
+        align="center" width="3"
+        color="#00FFFF">
+    </a-text>
+
+    <a-text id="leftStatus"
+        value="Left Controller: Waiting"
+        position="-2.6 1.8 -3.98"
+        align="center" width="2"
+        color="#FFFFFF">
+    </a-text>
+
+    <!-- Right dashboard -->
+    <a-plane position="2.6 1.65 -4"
+        width="1.7" height="1.8"
+        color="#13283a">
+    </a-plane>
+
+    <a-text value="ROBOTIC ARM"
+        position="2.6 2.35 -3.98"
+        align="center" width="3"
+        color="#FFFF00">
+    </a-text>
+
+    <a-text id="rightStatus"
+        value="Right Controller: Waiting"
+        position="2.6 1.95 -3.98"
+        align="center" width="2"
+        color="#FFFFFF">
+    </a-text>
+
+    <a-text id="servoStatus"
+        value="Servo 1\nServo 2\nServo 3\nServo 4\nServo 5\nServo 6"
+        position="2.6 1.35 -3.98"
+        align="center" width="2.5"
+        color="#FFFFFF">
+    </a-text>
+
+    <!-- Safety status placeholder -->
+    <a-plane position="0 0.45 -4"
+        width="2.2" height="0.35"
+        color="#991b1b">
+    </a-plane>
+
+    <a-text id="safetyStatus"
+        value="OFFLINE TEST MODE"
+        position="0 0.45 -3.98"
+        align="center" width="3.5"
+        color="#FFFFFF">
+    </a-text>
+
+    <!-- Controllers -->
+    <a-entity id="leftController"
+        laser-controls="hand: left">
+    </a-entity>
+
+    <a-entity id="rightController"
+        laser-controls="hand: right">
+    </a-entity>
+
+    <!-- VR camera -->
+    <a-entity camera look-controls
+        position="0 1.6 0">
+    </a-entity>
+
+</a-scene>
+
+<a-assets timeout="10000">
+    <video
+        id="robotVideo"
+        autoplay
+        playsinline
+        muted
+        crossorigin="anonymous">
+    </video>
+</a-assets>
+
 </body>
 </html>
