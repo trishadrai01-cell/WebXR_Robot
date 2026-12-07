@@ -1,0 +1,60 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WebXR Robot Control</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <script src="https://aframe.io/releases/1.6.0/aframe.min.js"></script>
+    <script src="script.js"></script>
+</head>
+
+<body>
+    <a-scene>
+        <a-sky color="#101820"></a-sky>
+
+        <a-text
+            value="VR ROBOT CONTROL"
+            position="0 2.5 -3"
+            align="center"
+            color="white"
+            width="5">
+        </a-text>
+
+        <a-text
+            id="leftStatus"
+            value="Left Controller: Waiting"
+            position="-1.2 1.7 -3"
+            align="center"
+            color="cyan"
+            width="3">
+        </a-text>
+
+        <a-text
+            id="rightStatus"
+            value="Right Controller: Waiting"
+            position="1.2 1.7 -3"
+            align="center"
+            color="yellow"
+            width="3">
+        </a-text>
+
+        <a-entity
+            id="leftController"
+            laser-controls="hand: left">
+        </a-entity>
+
+        <a-entity
+            id="rightController"
+            laser-controls="hand: right">
+        </a-entity>
+
+        <a-entity camera look-controls
+            position="0 1.6 0">
+        </a-entity>
+    </a-scene>
+</body>
+</html>
