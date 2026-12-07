@@ -9,69 +9,124 @@ window.addEventListener("DOMContentLoaded", () => {
     const servoStatus = document.getElementById("servoStatus");
 
     const servos = [
-        { name: "Servo 1", angle: 90 },
-        { name: "Servo 2", angle: 90 },
-        { name: "Servo 3", angle: 90 },
-        { name: "Servo 4", angle: 90 },
-        { name: "Servo 5", angle: 90 },
-        { name: "Servo 6", angle: 90 }
+        { name: "Base Rotation", model: "MG996R" },
+        { name: "Shoulder", model: "MG996R" },
+        { name: "Elbow", model: "MG996R" },
+        { name: "Wrist Tilt", model: "SG90" },
+        { name: "Wrist Rotation", model: "MG90S" },
+        { name: "Gripper", model: "MG90S" }
     ];
 
     let selected = 0;
 
     function updateDisplay() {
+
         servoStatus.setAttribute(
             "value",
             servos.map((s, i) =>
                 (i === selected ? "> " : "  ") +
-                s.name + ": " + s.angle + " deg"
+                s.name + ": -- deg"
             ).join("\n")
         );
 
         rightStatus.setAttribute(
             "value",
-            "Selected: Servo " + (selected + 1)
+            "Selected: " + servos[selected].name
         );
     }
 
+    // Left controller
+
+    left.addEventListener("controllerconnected", () => {
+        leftStatus.setAttribute("value", "Connected");
+    });
+
+    left.addEventListener("thumbstickmoved", (e) => {
+
+        const x = e.detail.x;
+        const y = e.detail.y;
+
+        leftStatus.setAttribute(
+            "value",
+            "Joystick Input\nX: " + x.toFixed(2) +
+            "\nY: " + y.toFixed(2)
+        );
+    });
+
+    left.addEventListener("controllerdisconnected", () => {
+        leftStatus.setAttribute("value", "Disconnected");
+    });
+
+    // Right controller
+
+    right.addEventListener("controllerconnected", () => {
+        updateDisplay();
+    });
+
     right.addEventListener("abuttondown", () => {
-        selected = (selected + 1) % 6;
+        selected = (selected + 1) % servos.length;
         updateDisplay();
     });
 
     right.addEventListener("bbuttondown", () => {
-        selected = (selected + 5) % 6;
+        selected =
+            (selected + servos.length - 1) % servos.length;
+
         updateDisplay();
     });
 
-    left.addEventListener("thumbstickmoved", (e) => {
-        leftStatus.setAttribute(
+    right.addEventListener("thumbstickmoved", (e) => {
+
+        rightStatus.setAttribute(
             "value",
-            "X: " + e.detail.x.toFixed(2) +
-            "\nY: " + e.detail.y.toFixed(2)
+            servos[selected].name +
+            "\nInput: " + e.detail.y.toFixed(2)
         );
     });
 
-    right.addEventListener("thumbstickmoved", (e) => {
-        rightStatus.setAttribute(
-            "value",
-            "Servo " + (selected + 1) +
-            "\nInput: " + e.detail.y.toFixed(2)
-        );
+    right.addEventListener("controllerdisconnected", () => {
+        rightStatus.setAttribute("value", "Disconnected");
+    });
+
+    // Network status
+
+    window.addEventListener("offline", () => {
+
+        document.getElementById("connectionStatus")
+            .setAttribute("value", "Network disconnected");
+
+        document.getElementById("cameraStatus")
+            .setAttribute("value", "Camera unavailable");
+
+        document.getElementById("safetyStatus")
+            .setAttribute("value", "CONTROL UNAVAILABLE");
+    });
+
+    window.addEventListener("online", () => {
+
+        document.getElementById("connectionStatus")
+            .setAttribute("value", "Raspberry Pi: OFFLINE");
+
+        document.getElementById("safetyStatus")
+            .setAttribute("value", "CONTROL UNAVAILABLE");
     });
 
     updateDisplay();
 });
 
-function attachCameraStream(stream) {
+// Live camera display
+
+async function attachCameraStream(stream) {
 
     const video = document.getElementById("robotVideo");
     const panel = document.getElementById("cameraPanel");
     const status = document.getElementById("cameraStatus");
 
-    video.srcObject = stream;
+    try {
 
-    video.play().then(() => {
+        video.srcObject = stream;
+
+        await video.play();
 
         panel.setAttribute("material", {
             src: "#robotVideo",
@@ -81,9 +136,11 @@ function attachCameraStream(stream) {
 
         status.setAttribute("visible", false);
 
-    }).catch(() => {
+    } catch (error) {
 
+        status.setAttribute("visible", true);
         status.setAttribute("value", "Camera unavailable");
 
-    });
+        console.error(error);
+    }
 }
